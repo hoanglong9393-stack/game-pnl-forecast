@@ -55,8 +55,8 @@ MANUAL_TEXT = """
 ### 🛠️ PHẦN 1: HƯỚNG DẪN SỬ DỤNG (USER MANUAL)
 
 **Bước 1: Khởi tạo & Quản lý dự án**
-*   **Tạo mới:** Ở thanh menu bên trái (Sidebar), chọn `➕ Tạo Dự Án Mới`. Nhập tên dự án và số tháng dự phóng, sau daso bấm **Tạo & Lưu**.
-    > 💡 **Mẹo (Số tháng dự phóng):** Tool mặc định gợi ý 25 tháng cho chu kỳ 2 năm. Lý do là để báo cáo P&L tính toán trọn vẹn LTV của những user tham gia ở tháng thứ 24 (tháng cuối cùng). Nếu chỉ để 24 tháng, doanh thu Cohort của tệp user tháng 24 sẽ bị cắt ngang, khiến báo cáo không phản ánh đủ giá trị vòng đời.
+*   **Tạo mới:** Ở thanh menu bên trái (Sidebar), chọn `➕ Tạo Dự Án Mới`. Nhập tên dự án và số tháng dự phóng, sau đó bấm **Tạo & Lưu**.
+    > 💡 **Mẹo (Số tháng dự phóng):** Tool mặc định gợi ý 25 tháng cho chu kỳ 2 năm. Lý do là để báo cáo P&L tính toán trọn vẹn LTV của những user tham gia ở tháng thứ 24 (tháng cuối cùng). Nếu chỉ toor chức 24 tháng, doanh thu Cohort của tệp user tháng 24 sẽ bị cắt ngang, khiến báo cáo không phản ánh đủ giá trị vòng đời.
 *   **Thêm nền tảng (Platform) / Thị trường:** Mặc định hệ thống tạo sẵn Android và iOS. Tính năng `➕ Thêm Nền Tảng Mới` cho phép bạn tạo thêm các Kênh (VD: Web, PC, Mini-app) hoặc **Thị trường (VD: Global, SEA, ThaiLand)**. Mỗi Platform/Thị trường được tạo thêm sẽ có một cụm bảng cấu hình (NRU, RR, LTV) hoàn toàn độc lập, rất tiện để phân tích chéo.
 *   **Lưu & Khôi phục dữ liệu:** 
     *   *Lưu trữ (Save):* Bấm nút **📥 Tải File Cấu Hình Input** ở Tab cuối cùng để lưu số liệu xuống máy.
@@ -535,7 +535,7 @@ def format_pnl_for_excel(res):
     metrics = [
         'NRU', 'Peak DAU', 'MAU', 'CPN', 'Revenue', 
         'Nhân sự', 'Server', 'License Fee', 'Branding (Marketing)',
-        'Marketing (UA+Tax)', # <--- ĐÃ THÊM LẠI DÒNG NÀY
+        'Marketing (UA+Tax)', # Khôi phục dòng này
         'Revenue share dev', 'VAT', 'Payment channel fee',
         'Tổng Chi Phí', 'Lợi nhuận tháng', 'Lợi Nhuận', 'Tỷ Trọng MKT/REV'
     ]
@@ -551,7 +551,7 @@ def format_pnl_for_excel(res):
             t_mkt_spent = res['Marketing (UA+Tax)'].sum() + res['Branding (Marketing)'].sum()
             totals.append(t_mkt_spent / t_nru if t_nru > 0 else 0)
         elif m == 'Revenue': totals.append(res['Revenue'].sum())
-        elif m in ['Nhân sự', 'Server', 'License Fee', 'Branding (Marketing)', 'Marketing (UA+Tax)', 'Revenue share dev', 'VAT', 'Payment channel fee', 'Tổng Chi Phí']: # <--- CŨNG THÊM VÀO ĐÂY
+        elif m in ['Nhân sự', 'Server', 'License Fee', 'Branding (Marketing)', 'Marketing (UA+Tax)', 'Revenue share dev', 'VAT', 'Payment channel fee', 'Tổng Chi Phí']:
             totals.append(res[m].sum())
         elif m == 'Lợi Nhuận': totals.append(res['Lợi Nhuận'].iloc[-1])
         elif m == 'Tỷ Trọng MKT/REV': 
@@ -719,8 +719,8 @@ def generate_pnl_html(res, is_usd=False):
     for v in res['Peak DAU']: html += f'<td>{format_cell_value(v)}</td>'
     html += '</tr>'
     
-    html += f'<tr class="row-mau"><td>MAU</td><td>{format_cell_value(res["MAU"].max())}</td>'
-    for v in res['MAU']: html += f'<td>{format_cell_value(v)}</td>'
+    html += f'<tr class="row-mau"><td>MAU</td><td>{format_cell_value(res["Mau"].max())}</td>'
+    for v in res['Mau']: html += f'<td>{format_cell_value(v)}</td>'
     html += '</tr>'
     
     html += f'<tr class="row-cost"><td>CPN</td><td>{format_cell_value(cpn_total, is_usd=is_usd)}</td>'
@@ -1094,7 +1094,7 @@ with rendered_tabs[-2]:
     fixed_costs = st.session_state[f"fixed_costs_{cur_proj}"]
     
     # FEATURE SẾP: SCENARIO PLANNING
-    with st.expander("🕹️ Chế độ kịch bản (Scenario PLANNING - What IF)", expanded=False):
+    with st.expander("🕹️ Chế độ kịch bản (Scenario Planning - What IF)", expanded=False):
         st.info("Kéo thanh trượt để giả lập các kịch bản thực tế (Tăng/giảm chi phí và doanh thu) mà không làm ảnh hưởng đến cấu hình gốc. *Lưu ý: Điều chỉnh CPN chỉ tác động tới UA và Branding, không tác động tới License Fee.*")
         sc_col1, sc_col2 = st.columns(2)
         cpn_adj = sc_col1.slider("Điều chỉnh Chi Phí MKT (CPN - UA & Branding) (%)", min_value=-50, max_value=100, value=0, step=5, help="Dương là mua User đắt lên, Âm là rẻ đi")
@@ -1128,7 +1128,9 @@ with rendered_tabs[-2]:
                 pre_nru = float(tr_df.loc[tr_df['Tháng'] == 'Pre-launch', 'NRU'].sum())
                 ob_calc = ob_df.copy()
                 if len(ob_calc) > 0:
-                    ob_calc.loc[0, "NRU (Users)"] += pre_nru * comeback_rate
+                    # --- FIX LỖI ÉP KIỂU DỮ LIỆU TẠI ĐÂY ---
+                    new_d1_nru = float(ob_calc.loc[0, "NRU (Users)"]) + (pre_nru * comeback_rate)
+                    ob_calc.loc[0, "NRU (Users)"] = int(np.round(new_d1_nru))
                 
                 p_nru, p_mkt = [], []
                 for _, r in tr_df.iterrows():
