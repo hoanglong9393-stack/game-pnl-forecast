@@ -719,8 +719,9 @@ def generate_pnl_html(res, is_usd=False):
     for v in res['Peak DAU']: html += f'<td>{format_cell_value(v)}</td>'
     html += '</tr>'
     
-    html += f'<tr class="row-mau"><td>MAU</td><td>{format_cell_value(res["Mau"].max())}</td>'
-    for v in res['Mau']: html += f'<td>{format_cell_value(v)}</td>'
+    # --- FIX --- Chuyển res["Mau"] thành res["MAU"] để khớp với tên cột lúc tính toán
+    html += f'<tr class="row-mau"><td>MAU</td><td>{format_cell_value(res["MAU"].max())}</td>'
+    for v in res['MAU']: html += f'<td>{format_cell_value(v)}</td>'
     html += '</tr>'
     
     html += f'<tr class="row-cost"><td>CPN</td><td>{format_cell_value(cpn_total, is_usd=is_usd)}</td>'
